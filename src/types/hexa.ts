@@ -45,7 +45,6 @@ export interface Character {
   job: string
   classId?: string
   selectedPriorityId?: string
-  ignoreVoidOrigin?: boolean
   level: number
   server: string
   currentSolErda: number       // full sol erda (0-20)

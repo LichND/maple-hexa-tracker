@@ -19,8 +19,7 @@
 3. **Theo Dõi HEXA Matrix & Thứ Tự Nâng Cấp (Upgrade Order):**
    - Chia rõ 4 nhóm Node: **Skill Nodes** (Origin, Sovereign Everlasting, Void Origin), **Enhancement Nodes** (5th Job Boosts), **Mastery Nodes** (ghép chéo 2 skill với icon split), và **Common Nodes** (Sol Janus, Sol Hecate, kỹ năng chung theo branch như HEXA Demonic Wrath cho branch `demon`).
    - **Tính chi phí còn thiếu:** Tự động tính tổng **Sol Erda** và **Mảnh Sol Erda (Fragments)** còn lại để đạt Lv. 30.
-   - **Thứ Tự Nâng Cấp Kỹ Năng (167 Bước):** Hỗ trợ xem dạng **Lưới Icon** và **Danh Sách**, tự động đánh dấu viền vàng (`★ Cần Nâng Tiếp`) bước kế tiếp cần nâng.
-   - **Toggle `Ignore Skill 3`:** Cho phép bỏ qua kỹ năng thứ 3 trong bảng **Skill Nodes** (ví dụ: Void Origin) khỏi thứ tự ưu tiên và tổng chi phí còn thiếu.
+   - **Thứ Tự Nâng Cấp Kỹ Năng:** Hỗ trợ xem dạng **Lưới Icon** và **Danh Sách**, tự động đánh dấu viền vàng (`★ Cần Nâng Tiếp`) bước kế tiếp cần nâng.
 
 4. **HEXA Stat Nodes (I, II, III):**
    - Theo dõi 3 **HEXA Stat Nodes** với bộ 3 dòng stat cố định theo class (với **Lethe**: `M.ATT`, `INT`, `Crit Damage` xoay vòng theo `A, B, C` / `B, A, C` / `C, A, B`).

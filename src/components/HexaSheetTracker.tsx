@@ -10,8 +10,6 @@ import {
   LayoutGrid,
   ListOrdered,
   ArrowRight,
-  EyeOff,
-  Eye,
   Lock
 } from 'lucide-react'
 import { Character, HexaSkillNode, HexaStatNode } from '../types/hexa'
@@ -159,32 +157,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
     }))
   }
 
-  const ignoreSkill3 = Boolean(character.ignoreVoidOrigin)
-
-  const toggleIgnoreSkill3 = () => {
-    onUpdateCharacter((prev) => ({
-      ...prev,
-      ignoreVoidOrigin: !prev.ignoreVoidOrigin,
-      updatedAt: Date.now()
-    }))
-  }
-
-  const thirdSkillNode = skillNodes[2]
-
-  const isThirdSkillNode = (node: HexaSkillNode) =>
-    Boolean(thirdSkillNode && node.id === thirdSkillNode.id)
-
-  const isThirdSkillStep = (step: PriorityStep) => {
-    if (!thirdSkillNode) return false
-    const cleanStep = step.skillName.toLowerCase()
-    const cleanNode = thirdSkillNode.name.toLowerCase()
-    return (
-      cleanNode.includes(cleanStep) ||
-      cleanStep.includes(cleanNode) ||
-      Boolean(step.shortName && cleanNode.includes(step.shortName.toLowerCase()))
-    )
-  }
-
   type StepCategory = 'origin' | 'mastery' | 'boost' | 'common' | 'stat'
 
   const CATEGORY_THEMES: Record<StepCategory, string> = {
@@ -215,19 +187,12 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
   }
 
   // Calculate Priority Status & Current Active Step
-  const { currentTipStep, currentTipIndex, completedStepsMap, ignoredStepsMap } = useMemo(() => {
+  const { currentTipStep, currentTipIndex, completedStepsMap } = useMemo(() => {
     const completedMap: Record<number, boolean> = {}
-    const ignoredMap: Record<number, boolean> = {}
     let activeStep: PriorityStep | null = null
     let activeIdx = -1
 
     currentPriority.steps.forEach((step, idx) => {
-      if (ignoreSkill3 && isThirdSkillStep(step)) {
-        ignoredMap[idx] = true
-        completedMap[idx] = false
-        return
-      }
-
       let isCompleted = false
       const cleanStepName = step.skillName.toLowerCase()
       if (cleanStepName.includes('stat')) {
@@ -276,28 +241,25 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
     return {
       currentTipStep: activeStep as PriorityStep | null,
       currentTipIndex: activeIdx,
-      completedStepsMap: completedMap,
-      ignoredStepsMap: ignoredMap
+      completedStepsMap: completedMap
     }
-  }, [character.nodes, hexaStats, currentPriority, ignoreSkill3, thirdSkillNode])
+  }, [character.nodes, hexaStats, currentPriority])
 
   // Total Sol Erda & Fragments remaining calculation
   const totalCost = useMemo(() => {
     let erda = 0
     let frags = 0
     character.nodes.forEach((n) => {
-      if (ignoreSkill3 && isThirdSkillNode(n)) return
       const c = calculateCostBetweenLevels(n.type, n.currentLevel, 30)
       erda += c.solErda
       frags += c.fragments
     })
     return { erda, frags }
-  }, [character.nodes, ignoreSkill3, thirdSkillNode])
+  }, [character.nodes])
 
   // Check if a node card matches the active next step to upgrade
   const isNodeNextToUpgrade = (node: HexaSkillNode) => {
     if (!currentTipStep) return false
-    if (ignoreSkill3 && isThirdSkillNode(node)) return false
     const cleanStep = currentTipStep.skillName.toLowerCase()
     const cleanNode = node.name.toLowerCase()
 
@@ -326,8 +288,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
   ) => {
     const isComplete = node.currentLevel >= 30
     const isCombo = Boolean(node.multiIcons && node.multiIcons.length > 1)
-    const isSkill3 = isThirdSkillNode(node)
-    const isIgnored = isSkill3 && ignoreSkill3
     const isNext = isNodeNextToUpgrade(node)
     const showNodeTip = activeNodeTooltip?.id === node.id
 
@@ -362,8 +322,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
         } ${
           isNext
             ? 'bg-[#291e38] border-2 border-amber-400/90 shadow-lg shadow-amber-500/20 z-20'
-            : isIgnored
-            ? 'bg-[#1c2233]/70 border border-slate-700/60 opacity-65 z-10'
             : 'bg-[#242b3e] border border-[#374151] hover:border-slate-500 shadow-sm z-10'
         }`}
       >
@@ -444,9 +402,7 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
           <div className="min-w-0 flex-1 hidden sm:block">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`text-xs sm:text-sm font-semibold block truncate max-w-full ${
-                  isIgnored ? 'text-slate-400 line-through' : 'text-slate-100'
-                }`}
+                className="text-xs sm:text-sm font-semibold block truncate max-w-full text-slate-100"
                 title={node.name}
               >
                 {node.name}
@@ -459,12 +415,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
               {isNext && (
                 <span className="hidden lg:inline-block text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/80 px-1.5 py-0.2 rounded-full animate-pulse shrink-0">
                   ★ Cần Nâng Tiếp
-                </span>
-              )}
-              {isIgnored && (
-                <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/90 text-rose-300 border border-rose-700/80 shrink-0">
-                  <EyeOff className="w-3 h-3" />
-                  <span>Ignored</span>
                 </span>
               )}
             </div>
@@ -547,37 +497,8 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
           </div>
         </div>
 
-        {/* Quick Remaining Cost Summary & Ignore Skill 3 Toggle in Top Header */}
+        {/* Quick Remaining Cost Summary in Top Header */}
         <div className="flex flex-wrap items-center gap-3">
-          {thirdSkillNode && (
-            <button
-              type="button"
-              onClick={toggleIgnoreSkill3}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition ${
-                ignoreSkill3
-                  ? 'bg-rose-950/90 border-rose-600/80 text-rose-200 shadow-sm shadow-rose-900/40'
-                  : 'bg-[#151a27] border-[#3b4463] text-slate-300 hover:border-slate-500 hover:text-white'
-              }`}
-              title={`Bật/tắt bỏ qua Skill thứ 3 (${thirdSkillNode.name}) khi nâng theo thứ tự`}
-            >
-              {thirdSkillNode.customIcon && (
-                <img
-                  src={thirdSkillNode.customIcon}
-                  alt={thirdSkillNode.name}
-                  className={`w-4 h-4 rounded object-cover ${ignoreSkill3 ? 'grayscale opacity-60' : ''}`}
-                />
-              )}
-              <span>Ignore Skill 3</span>
-              <span
-                className={`w-7 h-4 rounded-full p-0.5 transition-colors flex items-center ${
-                  ignoreSkill3 ? 'bg-rose-500 justify-end' : 'bg-slate-700 justify-start'
-                }`}
-              >
-                <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
-              </span>
-            </button>
-          )}
-
           <div className="flex items-center gap-4 bg-[#151a27] border border-[#3b4463] px-3.5 py-2 rounded-xl text-xs font-mono shadow-inner">
             <span className="text-slate-400 text-[11px] font-sans font-bold uppercase tracking-wider hidden sm:inline">
               Còn thiếu:
@@ -602,30 +523,9 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
           <div className="bg-[#181d2a] border border-orange-900/60 rounded-2xl relative shadow-lg">
             <div className="bg-gradient-to-r from-orange-700 to-amber-700 px-2.5 sm:px-4 py-2 sm:py-2.5 font-bold text-slate-100 text-xs sm:text-sm tracking-wide shadow flex flex-wrap items-center justify-between gap-1.5 rounded-t-2xl">
               <span>Skill Nodes</span>
-              <div className="flex items-center gap-2">
-                {thirdSkillNode && (
-                  <button
-                    type="button"
-                    onClick={toggleIgnoreSkill3}
-                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[11px] font-semibold transition ${
-                      ignoreSkill3
-                        ? 'bg-rose-950/90 border-rose-500/80 text-rose-200'
-                        : 'bg-orange-950/60 border-orange-400/50 text-orange-100 hover:border-orange-200 hover:text-white'
-                    }`}
-                    title={`Bật/tắt bỏ qua Skill 3 (${thirdSkillNode.name}) khi nâng theo order`}
-                  >
-                    {ignoreSkill3 ? (
-                      <EyeOff className="w-3 h-3 text-rose-300" />
-                    ) : (
-                      <Eye className="w-3 h-3 text-orange-200" />
-                    )}
-                    <span className="hidden sm:inline">Ignore Skill 3</span>
-                  </button>
-                )}
-                <span className="text-[11px] sm:text-xs font-normal text-orange-100">
-                  {skillNodes.filter((n) => n.currentLevel >= 30).length} / {skillNodes.length} Max
-                </span>
-              </div>
+              <span className="text-[11px] sm:text-xs font-normal text-orange-100">
+                {skillNodes.filter((n) => n.currentLevel >= 30).length} / {skillNodes.length} Max
+              </span>
             </div>
             <div className="p-1.5 sm:p-3.5 space-y-1.5 sm:space-y-2.5">
               {[...skillNodes].reverse().map((n, idx, arr) => {
@@ -1038,7 +938,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
             <div className="flex flex-wrap items-center gap-y-2.5">
               {currentPriority.steps.map((step, idx) => {
                 const isCompleted = completedStepsMap[idx]
-                const isIgnored = Boolean(ignoredStepsMap[idx])
                 const isNext = idx === currentTipIndex
                 const isTooltipOpen = activeStepTooltip?.idx === idx
                 const frameClass = CATEGORY_THEMES[getStepCategory(step)]
@@ -1066,9 +965,7 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
                       {/* Icon with target level in bottom right corner */}
                       <div
                         className={`relative rounded-lg overflow-hidden transition ${
-                          isIgnored
-                            ? 'opacity-25 grayscale'
-                            : isCompleted
+                          isCompleted
                             ? 'opacity-35 grayscale-[25%]'
                             : 'hover:shadow-md'
                         }`}
@@ -1084,15 +981,8 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
                           }
                         />
 
-                        {/* Ignored overlay */}
-                        {isIgnored && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none">
-                            <EyeOff className="w-4 h-4 text-rose-400 stroke-[2.5]" />
-                          </div>
-                        )}
-
                         {/* Completed overlay check */}
-                        {!isIgnored && isCompleted && (
+                        {isCompleted && (
                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center pointer-events-none">
                             <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
                           </div>
@@ -1131,18 +1021,14 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
                               <span className="text-slate-400">Trạng thái:</span>
                               <span
                                 className={`font-bold ${
-                                  isIgnored
-                                    ? 'text-rose-400'
-                                    : isCompleted
+                                  isCompleted
                                     ? 'text-emerald-400'
                                     : isNext
                                     ? 'text-amber-400'
                                     : 'text-slate-400'
                                 }`}
                               >
-                                {isIgnored
-                                  ? '⊘ Đã bỏ qua (Ignored)'
-                                  : isCompleted
+                                {isCompleted
                                   ? '✓ Đã hoàn thành'
                                   : isNext
                                   ? '★ Cần nâng tiếp theo'
@@ -1176,7 +1062,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
           <div className="p-4 overflow-y-auto max-h-[560px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
             {currentPriority.steps.map((step, idx) => {
               const isCompleted = completedStepsMap[idx]
-              const isIgnored = Boolean(ignoredStepsMap[idx])
               const isNext = idx === currentTipIndex
 
               return (
@@ -1185,17 +1070,13 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
                   className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${
                     isNext
                       ? 'bg-purple-950/90 border-2 border-amber-400 shadow-lg shadow-amber-400/20 text-purple-100 font-bold'
-                      : isIgnored
-                      ? 'bg-[#151a27]/40 border-rose-900/30 text-slate-500 line-through opacity-50'
                       : isCompleted
                       ? 'bg-[#151a27]/60 border-[#2a3045] text-slate-500 line-through'
                       : 'bg-[#1e2333] border-[#3b4463] text-slate-200 hover:border-slate-500'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate flex-1 min-w-0">
-                    {isIgnored ? (
-                      <EyeOff className="w-4 h-4 text-rose-400 shrink-0" />
-                    ) : isCompleted ? (
+                    {isCompleted ? (
                       <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                     ) : (
                       <span className="w-5 h-5 rounded-full border border-slate-600 shrink-0 flex items-center justify-center text-[10px] font-mono text-slate-400">
@@ -1218,8 +1099,6 @@ export const HexaSheetTracker: React.FC<HexaSheetTrackerProps> = ({
                     className={`font-mono font-bold shrink-0 ml-2 ${
                       isNext
                         ? 'text-amber-300 text-sm'
-                        : isIgnored
-                        ? 'text-rose-400/70'
                         : isCompleted
                         ? 'text-slate-600'
                         : 'text-amber-400'

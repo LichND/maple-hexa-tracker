@@ -77,7 +77,6 @@ export function createCharacterFromPreset(name: string, preset: ClassPreset): Ch
     job: preset.name,
     classId: preset.id,
     selectedPriorityId: preset.priorities[0]?.id || 'default',
-    ignoreVoidOrigin: false,
     level: 260,
     server: 'Global / MSEA / KMS',
     currentSolErda: 0,
@@ -151,7 +150,6 @@ export function hydrateCharacterWithPreset(char: Character, preset: ClassPreset)
     ...char,
     classId: preset.id,
     job: preset.name,
-    ignoreVoidOrigin: char.ignoreVoidOrigin ?? false,
     nodes: updatedNodes,
     hexaStats: updatedStats
   }
@@ -184,8 +182,7 @@ export function loadAppState(): AppState {
 
     parsed.characters = parsed.characters.map((char) => ({
       ...char,
-      classId: char.classId || 'lethe',
-      ignoreVoidOrigin: char.ignoreVoidOrigin ?? false
+      classId: char.classId || 'lethe'
     }))
 
     return parsed
