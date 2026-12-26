@@ -129,7 +129,7 @@ export const REN_CLASS: ClassPreset = {
   name: 'Ren',
   branch: 'anima',
   welcomeMessage: 'Welcome to the Ren Hexa Matrix Planner for 6th Job!',
-  hexaStatTypes: ['ATT', 'Crit Damage', 'STR'],
+  hexaStatTypes: ['ATT', 'STR', 'Crit Damage'],
   priorities: [
     {
       id: 'ren_gms_v273_heroic',
