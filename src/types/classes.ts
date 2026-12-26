@@ -1,6 +1,6 @@
 import type { HexaSkillNode } from './hexa'
 
-export type ClassId = 'lethe' | 'kanna' | 'lynn' | 'hero'
+export type ClassId = 'lethe' | 'kanna' | 'lynn' | 'hero' | 'ren'
 
 export type ClassBranch =
   | 'explorer_warrior'

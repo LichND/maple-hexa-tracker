@@ -4,7 +4,8 @@ export const CLASS_LIST: ClassMeta[] = [
   { id: 'lethe', name: 'Lethe', branch: 'demonic' },
   { id: 'kanna', name: 'Kanna', branch: 'sengoku' },
   { id: 'lynn', name: 'Lynn', branch: 'jianghu' },
-  { id: 'hero', name: 'Hero', branch: 'explorer_warrior' }
+  { id: 'hero', name: 'Hero', branch: 'explorer_warrior' },
+  { id: 'ren', name: 'Ren', branch: 'anima' }
 ]
 
 export const CLASS_META_MAP = Object.fromEntries(
@@ -42,6 +43,9 @@ export async function loadClassPreset(classId: string): Promise<ClassPreset> {
       break
     case 'hero':
       preset = (await import('./classes/hero')).HERO_CLASS
+      break
+    case 'ren':
+      preset = (await import('./classes/ren')).REN_CLASS
       break
     case 'lethe':
       preset = (await import('./classes/lethe')).LETHE_CLASS
